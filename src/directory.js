@@ -44,6 +44,15 @@ export function banksWithType(dir, type, minUnits = 1) {
     .sort((a, b) => b.stock[type] - a.stock[type]);
 }
 
+/** Banks in `city` (ignoring case and surrounding whitespace), sorted by name. */
+export function findByCity(dir, city) {
+  const norm = (s) => String(s ?? '').trim().toLowerCase();
+  const target = norm(city);
+  return [...dir.values()]
+    .filter((bank) => norm(bank.city) === target)
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
 /** Every (bank, type) at or below `threshold` units, lowest first. */
 export function lowStock(dir, threshold = 5) {
   const rows = [];
