@@ -8,6 +8,7 @@ import {
   banksWithType,
   lowStock,
   totalUnits,
+  findByCity,
 } from '../src/directory.js';
 
 // All sample data is fictional.
@@ -45,6 +46,15 @@ test('banksWithType returns banks with enough units, most first', () => {
   assert.deepEqual(banksWithType(dir, 'O-').map((b) => b.id), ['quill', 'maple', 'harbor']);
   assert.deepEqual(banksWithType(dir, 'O-', 10).map((b) => b.id), ['quill', 'maple']);
   assert.deepEqual(banksWithType(dir, 'AB+'), []);
+});
+
+test('findByCity ignores case and whitespace, sorts by name, and returns [] for no match', () => {
+  const dir = sampleDirectory();
+  assert.deepEqual(findByCity(dir, 'Fernvale').map((b) => b.id), ['maple', 'quill']);
+  assert.deepEqual(findByCity(dir, '  fERNvale ').map((b) => b.id), ['maple', 'quill']);
+  addBank(dir, { id: 'azure', name: 'Azure Blood Service', city: ' FERNVALE ' });
+  assert.deepEqual(findByCity(dir, 'fernvale').map((b) => b.id), ['azure', 'maple', 'quill']);
+  assert.deepEqual(findByCity(dir, 'Nowhere'), []);
 });
 
 test('lowStock lists types at or below the threshold, lowest first, and totalUnits sums', () => {
