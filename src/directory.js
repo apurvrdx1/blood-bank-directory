@@ -13,6 +13,12 @@ export function createDirectory() {
  * Returns the stored bank record.
  */
 export function addBank(dir, { id, name, city, stock = {} }) {
+  for (const [type, units] of Object.entries(stock)) {
+    if (!BLOOD_TYPES.includes(type)) throw new TypeError(`Unknown blood type: ${type}`);
+    if (!Number.isInteger(units) || units < 0) {
+      throw new RangeError(`Stock for ${type} must be a non-negative integer`);
+    }
+  }
   const existing = dir.get(id);
   const merged = { ...(existing ? existing.stock : {}) };
   for (const [type, units] of Object.entries(stock)) {
@@ -30,6 +36,8 @@ export function addBank(dir, { id, name, city, stock = {} }) {
  * Never goes below zero. Returns the new count; unknown bank returns 0.
  */
 export function updateStock(dir, id, type, delta) {
+  if (!BLOOD_TYPES.includes(type)) throw new TypeError(`Unknown blood type: ${type}`);
+  if (!Number.isInteger(delta)) throw new RangeError('delta must be an integer');
   const bank = dir.get(id);
   if (!bank) return 0;
   const units = Math.max(0, (bank.stock[type] ?? 0) + delta);

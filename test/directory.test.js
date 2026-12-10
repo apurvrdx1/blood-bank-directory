@@ -40,6 +40,49 @@ test('updateStock changes units, never goes below zero, and ignores unknown bank
   assert.equal(dir.has('nowhere'), false);
 });
 
+test('addBank rejects unknown blood types and leaves the directory unchanged', () => {
+  const dir = sampleDirectory();
+  assert.throws(
+    () => addBank(dir, { id: 'maple', name: 'x', city: 'y', stock: { 'O-': 1, 'Z+': 2 } }),
+    (err) => err instanceof TypeError && err.message.includes('Z+'),
+  );
+  assert.deepEqual(dir.get('maple').stock, { 'O-': 12, 'A+': 3 });
+  assert.throws(() => addBank(dir, { id: 'new', name: 'x', city: 'y', stock: { 'Z+': 1 } }), TypeError);
+  assert.equal(dir.has('new'), false);
+});
+
+test('addBank rejects stock that is not a non-negative integer and leaves the directory unchanged', () => {
+  const dir = sampleDirectory();
+  for (const bad of [-1, 1.5, '3', NaN, undefined]) {
+    assert.throws(
+      () => addBank(dir, { id: 'maple', name: 'x', city: 'y', stock: { 'O-': 1, 'B+': bad } }),
+      (err) => err instanceof RangeError && err.message.includes('B+'),
+    );
+  }
+  assert.deepEqual(dir.get('maple').stock, { 'O-': 12, 'A+': 3 });
+  assert.equal(dir.size, 3);
+});
+
+test('updateStock rejects unknown blood types and leaves the directory unchanged', () => {
+  const dir = sampleDirectory();
+  assert.throws(
+    () => updateStock(dir, 'maple', 'Z+', 1),
+    (err) => err instanceof TypeError && err.message.includes('Z+'),
+  );
+  assert.deepEqual(dir.get('maple').stock, { 'O-': 12, 'A+': 3 });
+});
+
+test('updateStock rejects non-integer delta and leaves the directory unchanged', () => {
+  const dir = sampleDirectory();
+  for (const bad of [1.5, NaN, '2', undefined, Infinity]) {
+    assert.throws(
+      () => updateStock(dir, 'maple', 'O-', bad),
+      (err) => err instanceof RangeError && err.message.includes('delta'),
+    );
+  }
+  assert.deepEqual(dir.get('maple').stock, { 'O-': 12, 'A+': 3 });
+});
+
 test('banksWithType returns banks with enough units, most first', () => {
   const dir = sampleDirectory();
   assert.deepEqual(banksWithType(dir, 'O-').map((b) => b.id), ['quill', 'maple', 'harbor']);
