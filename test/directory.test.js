@@ -8,6 +8,7 @@ import {
   banksWithType,
   lowStock,
   totalUnits,
+  compatibleDonors,
 } from '../src/directory.js';
 
 // All sample data is fictional.
@@ -57,4 +58,21 @@ test('lowStock lists types at or below the threshold, lowest first, and totalUni
   assert.equal(totalUnits(dir), 69);
   assert.equal(totalUnits(dir, 'O-'), 46);
   assert.equal(totalUnits(dir, 'AB+'), 0);
+});
+
+test('compatibleDonors returns donor types in BLOOD_TYPES order for all 8 types', () => {
+  assert.deepEqual(compatibleDonors('O-'), ['O-']);
+  assert.deepEqual(compatibleDonors('O+'), ['O-', 'O+']);
+  assert.deepEqual(compatibleDonors('A-'), ['O-', 'A-']);
+  assert.deepEqual(compatibleDonors('A+'), ['O-', 'O+', 'A-', 'A+']);
+  assert.deepEqual(compatibleDonors('B-'), ['O-', 'B-']);
+  assert.deepEqual(compatibleDonors('B+'), ['O-', 'O+', 'B-', 'B+']);
+  assert.deepEqual(compatibleDonors('AB-'), ['O-', 'A-', 'B-', 'AB-']);
+  assert.deepEqual(compatibleDonors('AB+'), BLOOD_TYPES);
+});
+
+test('compatibleDonors throws a TypeError for invalid input', () => {
+  assert.throws(() => compatibleDonors('C+'), TypeError);
+  assert.throws(() => compatibleDonors('o-'), TypeError);
+  assert.throws(() => compatibleDonors(undefined), TypeError);
 });
