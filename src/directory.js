@@ -55,6 +55,23 @@ export function lowStock(dir, threshold = 5) {
   return rows.sort((a, b) => a.units - b.units);
 }
 
+/**
+ * Donor blood types a recipient can receive (red-cell ABO/Rh compatibility),
+ * in BLOOD_TYPES order. Throws a TypeError for anything that isn't a blood type.
+ */
+export function compatibleDonors(recipientType) {
+  if (!BLOOD_TYPES.includes(recipientType)) {
+    throw new TypeError(`Invalid blood type: ${String(recipientType)}`);
+  }
+  const abo = (t) => t.slice(0, -1);
+  const rhPositive = (t) => t.endsWith('+');
+  return BLOOD_TYPES.filter((donor) => {
+    const aboOk = abo(donor) === 'O' || abo(recipientType) === 'AB' || abo(donor) === abo(recipientType);
+    const rhOk = !rhPositive(donor) || rhPositive(recipientType);
+    return aboOk && rhOk;
+  });
+}
+
 /** Total units across all banks, or for one blood type when `type` is given. */
 export function totalUnits(dir, type) {
   let total = 0;
