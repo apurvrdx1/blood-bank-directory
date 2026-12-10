@@ -1,0 +1,55 @@
+name: tokenSanta request
+description: Ask for a small, well-defined change that a donated Claude Code session can make. A PR is only opened if the tests pass.
+title: "[token-santa] "
+labels: ["token-santa"]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What needs doing
+      description: Describe the change. Name the files or functions involved if you know them.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How will we know it's done? List the behaviour and the tests you expect.
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options:
+        - small
+        - medium
+        - large
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: has_tests
+    attributes:
+      label: Does this repo already have automated tests?
+      options:
+        - "Yes"
+        - "No"
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: install_command
+    attributes:
+      label: Install command
+      description: Leave empty if nothing needs installing.
+      placeholder: npm ci
+    validations:
+      required: false
+  - type: input
+    id: test_command
+    attributes:
+      label: Test command
+      placeholder: npm test
+    validations:
+      required: true

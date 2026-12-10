@@ -1,0 +1,40 @@
+{
+  "tickets": [
+    {
+      "issue_number": 1,
+      "size": "small",
+      "title": "Add compatibleDonors(recipientType)",
+      "body": "Volunteers often need to know which blood types a patient can receive. Add and export `compatibleDonors(recipientType)` from `src/directory.js`. It returns the donor blood types a recipient can receive using standard red-cell ABO/Rh compatibility (O- is the universal donor, AB+ the universal recipient), in `BLOOD_TYPES` order.",
+      "acceptance_criteria": "- `compatibleDonors` is exported from `src/directory.js`.\n- Results are in `BLOOD_TYPES` order:\n  - O- → O-\n  - O+ → O-, O+\n  - A- → O-, A-\n  - A+ → O-, O+, A-, A+\n  - B- → O-, B-\n  - B+ → O-, O+, B-, B+\n  - AB- → O-, A-, B-, AB-\n  - AB+ → all eight types\n- Any other input (e.g. `'C+'`, `'o-'`, `undefined`) throws a `TypeError`.\n- Tests cover all 8 types and the invalid case.\n- `npm test` passes.",
+      "install_command": "",
+      "test_command": "npm test"
+    },
+    {
+      "issue_number": 2,
+      "size": "small",
+      "title": "Add findByCity(dir, city)",
+      "body": "Add and export `findByCity(dir, city)` from `src/directory.js`. It returns the banks in a city, sorted by name. Matching ignores case and surrounding whitespace on both the query and the stored city, so `\"Toronto \"` matches `\"toronto\"`.",
+      "acceptance_criteria": "- `findByCity` is exported from `src/directory.js`.\n- Matching is case-insensitive and ignores leading/trailing whitespace on both sides.\n- Results are bank records sorted by `name`.\n- A city with no banks returns `[]`.\n- Tests cover case-insensitivity, surrounding whitespace and sort order.\n- `npm test` passes.",
+      "install_command": "",
+      "test_command": "npm test"
+    },
+    {
+      "issue_number": 3,
+      "size": "medium",
+      "title": "Validate blood types and units in addBank and updateStock",
+      "body": "Bad input currently corrupts the directory silently. Make `addBank` and `updateStock` in `src/directory.js` validate their input before changing anything.",
+      "acceptance_criteria": "- `addBank` throws a `TypeError` whose message names the type when `stock` has a key not in `BLOOD_TYPES`.\n- `addBank` throws a `RangeError` whose message names the field (the blood type key) when a stock value is not a non-negative integer.\n- `updateStock` throws a `TypeError` naming the type for an unknown blood type.\n- `updateStock` throws a `RangeError` naming `delta` when `delta` is not an integer.\n- When an error is thrown the directory is unchanged (no partial merge).\n- Existing behaviour is kept: unknown bank in `updateStock` still returns 0; stock never goes below zero.\n- Tests for each rule, including the unchanged-directory guarantee.\n- `npm test` passes.",
+      "install_command": "",
+      "test_command": "npm test"
+    },
+    {
+      "issue_number": 4,
+      "size": "large",
+      "title": "Import bank stock from CSV",
+      "body": "Partner banks send stock as CSV. Add `importCsv(dir, csvText)` in a new file `src/import.js` (no dependencies). Columns: `bank_id,bank_name,city,blood_type,units`, one row per bank and blood type. Rows for the same bank are merged into one bank using `addBank`.",
+      "acceptance_criteria": "- `importCsv` is exported from `src/import.js` and uses no dependencies.\n- An optional header row (`bank_id,bank_name,city,blood_type,units`) is skipped.\n- Blank lines are ignored.\n- Quoted fields may contain commas and escaped quotes (`\"\"`).\n- Both LF and CRLF line endings work.\n- Rows for the same `bank_id` merge into one bank; units add up.\n- Returns `{ imported, errors }`, where `imported` is the number of rows applied and `errors` is `[{ line, message }]` (1-based line numbers) for rows with the wrong column count, an unknown blood type or non-integer/negative units.\n- Never throws on bad input; bad rows are skipped and reported.\n- Thorough tests in `test/import.test.js`.\n- `npm test` passes.",
+      "install_command": "",
+      "test_command": "npm test"
+    }
+  ]
+}

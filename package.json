@@ -1,0 +1,17 @@
+{
+  "name": "blood-bank-directory",
+  "version": "0.1.0",
+  "description": "A tiny, dependency-free library behind an open-source directory of blood banks and their stock.",
+  "type": "module",
+  "main": "src/directory.js",
+  "exports": {
+    ".": "./src/directory.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
